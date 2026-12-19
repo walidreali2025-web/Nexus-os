@@ -1,0 +1,14 @@
+# NEXUS OS GAMING — recommended 4 GB+ RAM; adds desktop convenience and gaming tools.
+picom
+vlc
+network-manager-gnome
+pipewire
+pipewire-audio
+pipewire-pulse
+wireplumber
+pavucontrol
+mesa-vulkan-drivers
+vulkan-tools
+gamemode
+libgamemodeauto0
+mangohud

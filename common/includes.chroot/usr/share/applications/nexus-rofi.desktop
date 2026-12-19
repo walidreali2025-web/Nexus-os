@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=NEXUS Launcher
+Comment=Launch applications with the NEXUS OS Rofi theme
+Exec=/usr/local/bin/nexus-rofi
+Icon=/usr/share/nexus/nexus-logo.svg
+Terminal=false
+Categories=System;Utility;
+StartupNotify=false

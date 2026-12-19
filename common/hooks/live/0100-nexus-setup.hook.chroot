@@ -1,0 +1,51 @@
+#!/bin/sh
+set -eu
+
+THEME_DIR=/usr/share/plymouth/themes/nexus
+OB_SKEL=/etc/skel/.config/openbox
+EDITION=lite
+if [ -r /etc/nexus/edition ]; then
+  EDITION="$(tr -d '[:space:]' < /etc/nexus/edition)"
+fi
+
+case "$EDITION" in
+  gaming) MENU_SOURCE="$OB_SKEL/menu-gaming.xml" ;;
+  lite) MENU_SOURCE="$OB_SKEL/menu-lite.xml" ;;
+  *) echo "ERROR: unknown NEXUS edition: $EDITION" >&2; exit 1 ;;
+esac
+[ -s "$MENU_SOURCE" ] || { echo "ERROR: missing edition menu: $MENU_SOURCE" >&2; exit 1; }
+cp "$MENU_SOURCE" "$OB_SKEL/menu.xml"
+
+GAMING_HELPER=/etc/skel/.local/share/nexus/install-gaming-extras.sh
+if [ -s "$GAMING_HELPER" ]; then
+  install -D -m 0755 "$GAMING_HELPER" /usr/local/share/nexus/install-gaming-extras.sh
+fi
+
+[ -s "$THEME_DIR/nexus.plymouth" ] || { echo "ERROR: missing nexus.plymouth" >&2; exit 1; }
+[ -s "$THEME_DIR/nexus.script" ] || { echo "ERROR: missing nexus.script" >&2; exit 1; }
+[ -s "$THEME_DIR/splash-logo.png" ] || { echo "ERROR: missing splash-logo.png" >&2; exit 1; }
+command -v plymouth-set-default-theme >/dev/null 2>&1 || {
+  echo "ERROR: plymouth-set-default-theme is unavailable" >&2; exit 1;
+}
+plymouth-set-default-theme -R nexus
+
+# Verify the rebuilt initramfs when the chroot contains one. Some live-build
+# configurations defer initramfs creation; in that case the runtime ISO test
+# must verify the live initrd instead.
+found_initrd=0
+for image in /boot/initrd.img-*; do
+  [ -f "$image" ] || continue
+  found_initrd=1
+  command -v lsinitramfs >/dev/null 2>&1 || {
+    echo "ERROR: lsinitramfs is needed to verify $image" >&2; exit 1;
+  }
+  listing="$(lsinitramfs "$image")"
+  for required in nexus.plymouth nexus.script splash-logo.png; do
+    printf '%s\n' "$listing" | grep -q "themes/nexus/$required" || {
+      echo "ERROR: $required is missing from $image" >&2; exit 1;
+    }
+  done
+done
+if [ "$found_initrd" -eq 0 ]; then
+  echo "WARNING: no /boot/initrd.img-* found in chroot; verify Plymouth in the built live ISO." >&2
+fi

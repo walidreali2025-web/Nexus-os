@@ -1,0 +1,4 @@
+# NEXUS OS LITE — low-memory target; uses NetworkManager CLI and ALSA utilities.
+alsa-utils
+gvfs
+scrot

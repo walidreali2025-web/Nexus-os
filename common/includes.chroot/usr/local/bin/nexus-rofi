@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+THEME="${HOME:-}/.config/rofi/nexus.rasi"
+if [[ -n "${HOME:-}" && -f "${THEME}" ]]; then
+  exec rofi -show drun -theme "${THEME}"
+fi
+exec rofi -show drun
